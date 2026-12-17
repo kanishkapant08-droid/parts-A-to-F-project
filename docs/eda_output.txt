@@ -1,0 +1,49 @@
+FIVE NUMBER SUMMARY
+     order_value_inr  delivery_distance_km  actual_delivery_min  restaurant_rating
+min             95.0                   0.4                 13.0                2.5
+25%            245.0                   2.4                 39.0                3.8
+50%            311.0                   3.7                 49.0                4.1
+75%            429.0                   5.4                 59.0                4.4
+max           8874.0                  14.0                290.0                5.0
+
+SKEWNESS
+order_value_inr         12.593882
+delivery_distance_km     1.064878
+actual_delivery_min      2.599167
+restaurant_rating       -0.143823
+
+IQR OUTLIERS
+order_value_inr: 410
+delivery_distance_km: 105
+actual_delivery_min: 105
+restaurant_rating: 23
+
+CORRELATION WITH REFUND REQUESTED
+actual_delivery_min     0.332252
+restaurant_rating      -0.119980
+order_hour              0.078369
+items_count             0.050330
+avg_order_value_inr     0.036616
+orders_last_90d        -0.036409
+customer_tenure_days   -0.017518
+delivery_distance_km    0.016058
+promised_eta_min        0.014324
+customer_age           -0.007210
+order_value_inr         0.003169
+
+REFUND RATE BY CITY_TIER
+city_tier
+Metro     10.05
+Tier-2    13.10
+
+REFUND RATE BY PAYMENT_MODE
+payment_mode
+Card                10.77
+Cash on Delivery    12.10
+UPI                 10.06
+Wallet              11.33
+
+REFUND RATE BY WEATHER
+weather
+Clear     9.72
+Rain     14.68
