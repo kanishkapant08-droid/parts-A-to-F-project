@@ -1,0 +1,406 @@
+from sklearn.ensemble import RandomForestClassifier
+
+import pandas as pd
+from sklearn.model_selection import (
+    train_test_split,
+    StratifiedKFold,
+    cross_val_score,
+    GridSearchCV,
+    RandomizedSearchCV
+)
+from sklearn.pipeline import Pipeline
+from xgboost import XGBClassifier
+from sklearn.preprocessing import StandardScaler
+from sklearn.linear_model import LogisticRegression
+
+from sklearn.metrics import (
+    confusion_matrix,
+    precision_score,
+    recall_score,
+    f1_score,
+    roc_auc_score,
+    accuracy_score
+)
+
+
+def prepare_data(path="data/processed/orders_model.csv"):
+    """Prepare features and split data into training and testing sets."""
+
+    df = pd.read_csv(path)
+
+    # One-hot encode customer segments
+    segment_dummies = pd.get_dummies(
+        df["segment"],
+        prefix="segment",
+        dtype=int
+    )
+
+    # Remove identifiers and redundant text columns
+    columns_to_drop = [
+        "order_id",
+        "customer_id",
+        "order_date",
+        "city",
+        "membership_level",
+        "distance_band",
+        "segment_name",
+        "segment",
+        "refund_requested"
+    ]
+
+    X = df.drop(columns=columns_to_drop)
+    X = pd.concat([X, segment_dummies], axis=1)
+
+    y = df["refund_requested"]
+
+    # Stratified 80/20 split
+    X_train, X_test, y_train, y_test = train_test_split(
+        X,
+        y,
+        test_size=0.20,
+        random_state=42,
+        stratify=y
+    )
+
+    return X_train, X_test, y_train, y_test
+
+
+def train_logistic_regression():
+    """Train and evaluate Logistic Regression."""
+
+    X_train, X_test, y_train, y_test = prepare_data()
+
+    # Standardize using training data only
+    scaler = StandardScaler()
+
+    X_train_scaled = scaler.fit_transform(X_train)
+    X_test_scaled = scaler.transform(X_test)
+
+    model = LogisticRegression(
+        max_iter=1000,
+        random_state=42
+    )
+
+    model.fit(X_train_scaled, y_train)
+
+    predictions = model.predict(X_test_scaled)
+    probabilities = model.predict_proba(X_test_scaled)[:, 1]
+
+    print("Confusion Matrix:")
+    print(confusion_matrix(y_test, predictions))
+
+    print("Accuracy:", round(accuracy_score(y_test, predictions), 4))
+    print("Precision:", round(precision_score(y_test, predictions, zero_division=0), 4))
+    print("Recall:", round(recall_score(y_test, predictions, zero_division=0), 4))
+    print("F1 Score:", round(f1_score(y_test, predictions, zero_division=0), 4))
+    print("ROC AUC:", round(roc_auc_score(y_test, probabilities), 4))
+
+    return model, scaler
+
+
+if __name__ == "__main__":
+    train_logistic_regression()
+def train_random_forest():
+    """Train and evaluate a Random Forest model."""
+
+    X_train, X_test, y_train, y_test = prepare_data()
+
+    model = RandomForestClassifier(
+        n_estimators=300,
+        random_state=42,
+        oob_score=True,
+        n_jobs=-1
+    )
+
+    model.fit(X_train, y_train)
+
+    predictions = model.predict(X_test)
+    probabilities = model.predict_proba(X_test)[:, 1]
+
+    print("\nRANDOM FOREST RESULTS")
+    print("Confusion Matrix:")
+    print(confusion_matrix(y_test, predictions))
+
+    print("Precision:", round(precision_score(y_test, predictions, zero_division=0), 4))
+    print("Recall:", round(recall_score(y_test, predictions, zero_division=0), 4))
+    print("F1 Score:", round(f1_score(y_test, predictions, zero_division=0), 4))
+    print("ROC AUC:", round(roc_auc_score(y_test, probabilities), 4))
+    print("OOB Score:", round(model.oob_score_, 4))
+
+    return model
+train_random_forest()
+
+
+def train_xgboost():
+    """Train and evaluate an XGBoost model."""
+
+    X_train, X_test, y_train, y_test = prepare_data()
+
+    model = XGBClassifier(
+        n_estimators=300,
+        max_depth=4,
+        learning_rate=0.05,
+        subsample=0.8,
+        colsample_bytree=0.8,
+        random_state=42,
+        eval_metric="logloss",
+        n_jobs=-1
+    )
+
+    model.fit(X_train, y_train)
+
+    predictions = model.predict(X_test)
+    probabilities = model.predict_proba(X_test)[:, 1]
+
+    print("\nXGBOOST RESULTS")
+    print("Confusion Matrix:")
+    print(confusion_matrix(y_test, predictions))
+
+    print("Precision:", round(precision_score(y_test, predictions, zero_division=0), 4))
+    print("Recall:", round(recall_score(y_test, predictions, zero_division=0), 4))
+    print("F1 Score:", round(f1_score(y_test, predictions, zero_division=0), 4))
+    print("ROC AUC:", round(roc_auc_score(y_test, probabilities), 4))
+
+    return model
+
+
+def compare_cross_validation():
+    """Compare all three models using 5-fold ROC AUC."""
+
+    X_train, X_test, y_train, y_test = prepare_data()
+
+    cv = StratifiedKFold(
+        n_splits=5,
+        shuffle=True,
+        random_state=42
+    )
+
+    models = {
+        "Logistic Regression": Pipeline([
+            ("scaler", StandardScaler()),
+            ("model", LogisticRegression(max_iter=1000, random_state=42))
+        ]),
+
+        "Random Forest": RandomForestClassifier(
+            n_estimators=300,
+            random_state=42,
+            oob_score=True,
+            n_jobs=-1
+        ),
+
+        "XGBoost": XGBClassifier(
+            n_estimators=300,
+            max_depth=4,
+            learning_rate=0.05,
+            subsample=0.8,
+            colsample_bytree=0.8,
+            random_state=42,
+            eval_metric="logloss",
+            n_jobs=-1
+        )
+    }
+
+    for name, model in models.items():
+        scores = cross_val_score(
+            model,
+            X_train,
+            y_train,
+            cv=cv,
+            scoring="roc_auc",
+            n_jobs=1
+        )
+
+        print(f"\n{name}")
+        print("Fold scores:", scores.round(4))
+        print("Mean ROC AUC:", round(scores.mean(), 4))
+        print("Standard deviation:", round(scores.std(), 4))
+
+def tune_random_forest():
+    X_train, X_test, y_train, y_test = prepare_data()
+
+    model = RandomForestClassifier(
+        random_state=42,
+        n_jobs=-1
+    )
+
+    param_grid = {
+        "n_estimators": [100, 200, 300],
+        "max_depth": [5, 10, 20],
+        "min_samples_split": [2, 5, 10]
+    }
+
+    cv = StratifiedKFold(
+        n_splits=5,
+        shuffle=True,
+        random_state=42
+    )
+
+    grid_search = GridSearchCV(
+        estimator=model,
+        param_grid=param_grid,
+        scoring="roc_auc",
+        cv=cv,
+        n_jobs=-1,
+        verbose=1
+    )
+
+    grid_search.fit(X_train, y_train)
+
+    print("\nBest Parameters:", grid_search.best_params_)
+    print("Best CV ROC AUC:", grid_search.best_score_)
+
+    best_model = grid_search.best_estimator_
+
+    y_pred = best_model.predict(X_test)
+    y_prob = best_model.predict_proba(X_test)[:, 1]
+
+    print("\nTuned Random Forest Test Results")
+    print("Accuracy:", accuracy_score(y_test, y_pred))
+    print("Precision:", precision_score(y_test, y_pred))
+    print("Recall:", recall_score(y_test, y_pred))
+    print("F1:", f1_score(y_test, y_pred))
+    print("ROC AUC:", roc_auc_score(y_test, y_prob))
+
+    return best_model
+
+def tune_xgboost():
+    X_train, X_test, y_train, y_test = prepare_data()
+
+    model = XGBClassifier(
+        random_state=42,
+        eval_metric="logloss",
+        n_jobs=-1
+    )
+
+    param_distributions = {
+        "n_estimators": [100, 200, 300, 400],
+        "max_depth": [3, 4, 5, 6],
+        "learning_rate": [0.01, 0.05, 0.1],
+        "subsample": [0.7, 0.8, 0.9],
+        "colsample_bytree": [0.7, 0.8, 0.9]
+    }
+
+    cv = StratifiedKFold(
+        n_splits=5,
+        shuffle=True,
+        random_state=42
+    )
+
+    random_search = RandomizedSearchCV(
+        estimator=model,
+        param_distributions=param_distributions,
+        n_iter=20,
+        scoring="roc_auc",
+        cv=cv,
+        random_state=42,
+        n_jobs=-1,
+        verbose=1
+    )
+
+    random_search.fit(X_train, y_train)
+
+    print("\nBest Parameters:", random_search.best_params_)
+    print("Best CV ROC AUC:", random_search.best_score_)
+
+    best_model = random_search.best_estimator_
+
+    y_pred = best_model.predict(X_test)
+    y_prob = best_model.predict_proba(X_test)[:, 1]
+
+    print("\nTuned XGBoost Test Results")
+    print("Accuracy:", accuracy_score(y_test, y_pred))
+    print("Precision:", precision_score(y_test, y_pred))
+    print("Recall:", recall_score(y_test, y_pred))
+    print("F1:", f1_score(y_test, y_pred))
+    print("ROC AUC:", roc_auc_score(y_test, y_prob))
+
+    return best_model
+
+def evaluate_thresholds():
+    X_train, X_test, y_train, y_test = prepare_data()
+
+    model = tune_xgboost()
+
+    probabilities = model.predict_proba(X_test)[:, 1]
+
+    thresholds = [0.2, 0.3, 0.4, 0.5]
+
+    for threshold in thresholds:
+        predictions = (probabilities >= threshold).astype(int)
+
+        tn, fp, fn, tp = confusion_matrix(
+            y_test, predictions
+        ).ravel()
+
+        precision = precision_score(
+            y_test, predictions, zero_division=0
+        )
+        recall = recall_score(
+            y_test, predictions, zero_division=0
+        )
+        f1 = f1_score(
+            y_test, predictions, zero_division=0
+        )
+
+        total_cost = (fp * 15) + (fn * 120)
+
+        print(f"\nThreshold: {threshold}")
+        print(f"TN: {tn}, FP: {fp}, FN: {fn}, TP: {tp}")
+        print(f"Precision: {precision:.4f}")
+        print(f"Recall: {recall:.4f}")
+        print(f"F1: {f1:.4f}")
+        print(f"Total Cost: ₹{total_cost}")
+
+()
+    
+def compare_l1_l2():
+    X_train, X_test, y_train, y_test = prepare_data()
+
+    scaler = StandardScaler()
+    X_train_scaled = scaler.fit_transform(X_train)
+    X_test_scaled = scaler.transform(X_test)
+
+    models = {
+        "L1": LogisticRegression(
+            solver="saga",
+            l1_ratio=1.0,
+            C=1.0,
+            max_iter=2000,
+            random_state=42
+        ),
+        "L2": LogisticRegression(
+            solver="saga",
+            l1_ratio=0.0,
+            C=1.0,
+            max_iter=2000,
+            random_state=42
+        )
+    }
+
+    for name, model in models.items():
+        model.fit(X_train_scaled, y_train)
+
+        predictions = model.predict(X_test_scaled)
+        coefficients = model.coef_[0]
+
+        zero_count = (coefficients == 0).sum()
+
+        removed_features = [
+            feature
+            for feature, coef in zip(X_train.columns, coefficients)
+            if coef == 0
+        ]
+
+        print(f"\n{name} Logistic Regression")
+        print("Precision:", precision_score(y_test, predictions))
+        print("Recall:", recall_score(y_test, predictions))
+        print("F1:", f1_score(y_test, predictions))
+        print(
+            "ROC AUC:",
+            roc_auc_score(
+                y_test,
+                model.predict_proba(X_test_scaled)[:, 1]
+            )
+        )
+        print("Exact zero coefficients:", zero_count)
+        print("Features removed:", removed_features)
