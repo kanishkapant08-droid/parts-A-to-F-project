@@ -214,6 +214,10 @@ def compare_cross_validation():
         print("Fold scores:", scores.round(4))
         print("Mean ROC AUC:", round(scores.mean(), 4))
         print("Standard deviation:", round(scores.std(), 4))
+        model.fit(X_train, y_train)
+        train_auc = roc_auc_score(y_train, model.predict_proba(X_train)[:, 1])
+        print("Training ROC AUC:", round(train_auc, 4))
+        print("Train minus CV gap:", round(train_auc - scores.mean(), 4))
 
 def tune_random_forest():
     X_train, X_test, y_train, y_test = prepare_data()

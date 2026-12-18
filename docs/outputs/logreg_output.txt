@@ -1,0 +1,18 @@
+
+RANDOM FOREST RESULTS
+Confusion Matrix:
+[[714   1]
+ [ 69  16]]
+Precision: 0.9412
+Recall: 0.1882
+F1 Score: 0.3137
+ROC AUC: 0.7375
+OOB Score: 0.9041
+Confusion Matrix:
+[[713   2]
+ [ 67  18]]
+Accuracy: 0.9137
+Precision: 0.9
+Recall: 0.2118
+F1 Score: 0.3429
+ROC AUC: 0.7901

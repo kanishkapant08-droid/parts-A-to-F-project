@@ -1,0 +1,31 @@
+
+RANDOM FOREST RESULTS
+Confusion Matrix:
+[[714   1]
+ [ 69  16]]
+Precision: 0.9412
+Recall: 0.1882
+F1 Score: 0.3137
+ROC AUC: 0.7375
+OOB Score: 0.9041
+
+Logistic Regression
+Fold scores: [0.7825 0.7691 0.7157 0.7796 0.7714]
+Mean ROC AUC: 0.7636
+Standard deviation: 0.0245
+Training ROC AUC: 0.7867
+Train minus CV gap: 0.023
+
+Random Forest
+Fold scores: [0.7625 0.734  0.7101 0.7597 0.7277]
+Mean ROC AUC: 0.7388
+Standard deviation: 0.0199
+Training ROC AUC: 1.0
+Train minus CV gap: 0.2612
+
+XGBoost
+Fold scores: [0.7462 0.7307 0.725  0.7382 0.7437]
+Mean ROC AUC: 0.7368
+Standard deviation: 0.0079
+Training ROC AUC: 0.9905
+Train minus CV gap: 0.2537
