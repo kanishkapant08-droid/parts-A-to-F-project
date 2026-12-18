@@ -1,0 +1,21 @@
+
+RANDOM FOREST RESULTS
+Confusion Matrix:
+[[714   1]
+ [ 69  16]]
+Precision: 0.9412
+Recall: 0.1882
+F1 Score: 0.3137
+ROC AUC: 0.7375
+OOB Score: 0.9041
+Fitting 5 folds for each of 20 candidates, totalling 100 fits
+
+Best Parameters: {'subsample': 0.7, 'n_estimators': 400, 'max_depth': 3, 'learning_rate': 0.01, 'colsample_bytree': 0.8}
+Best CV ROC AUC: 0.7722721041714282
+
+Tuned XGBoost Test Results
+Accuracy: 0.915
+Precision: 0.9473684210526315
+Recall: 0.21176470588235294
+F1: 0.34615384615384615
+ROC AUC: 0.7881365693130399
