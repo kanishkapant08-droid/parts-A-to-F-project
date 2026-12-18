@@ -1,0 +1,21 @@
+
+RANDOM FOREST RESULTS
+Confusion Matrix:
+[[714   1]
+ [ 69  16]]
+Precision: 0.9412
+Recall: 0.1882
+F1 Score: 0.3137
+ROC AUC: 0.7375
+OOB Score: 0.9041
+Fitting 5 folds for each of 27 candidates, totalling 135 fits
+
+Best Parameters: {'max_depth': 5, 'min_samples_split': 10, 'n_estimators': 200}
+Best CV ROC AUC: 0.7637568754785823
+
+Tuned Random Forest Test Results
+Accuracy: 0.9125
+Precision: 1.0
+Recall: 0.17647058823529413
+F1: 0.3
+ROC AUC: 0.7816865487453721
