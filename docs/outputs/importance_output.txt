@@ -1,0 +1,24 @@
+
+RANDOM FOREST RESULTS
+Confusion Matrix:
+[[714   1]
+ [ 69  16]]
+Precision: 0.9412
+Recall: 0.1882
+F1 Score: 0.3137
+ROC AUC: 0.7375
+OOB Score: 0.9041
+OOB score: 0.9041
+
+| Rank | Feature | Impurity importance | Permutation importance (mean AUC drop) | Std |
+|---|---|---|---|---|
+| 1 | delay_ratio | 0.1077 | 0.0385 | 0.0167 |
+| 2 | delay_min | 0.1031 | 0.0373 | 0.0172 |
+| 3 | actual_delivery_min | 0.0908 | 0.0113 | 0.0106 |
+| 4 | value_per_item | 0.0564 | -0.0081 | 0.0076 |
+| 5 | delivery_distance_km | 0.0556 | -0.0052 | 0.0080 |
+| 6 | order_value_inr | 0.0554 | -0.0082 | 0.0081 |
+| 7 | customer_tenure_days | 0.0545 | 0.0016 | 0.0047 |
+| 8 | avg_order_value_inr | 0.0537 | -0.0054 | 0.0069 |
+| 9 | restaurant_rating | 0.0531 | 0.0202 | 0.0108 |
+| 10 | promised_eta_min | 0.0468 | -0.0056 | 0.0084 |

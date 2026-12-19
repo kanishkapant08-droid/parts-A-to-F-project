@@ -1,0 +1,21 @@
+
+RANDOM FOREST RESULTS
+Confusion Matrix:
+[[714   1]
+ [ 69  16]]
+Precision: 0.9412
+Recall: 0.1882
+F1 Score: 0.3137
+ROC AUC: 0.7375
+OOB Score: 0.9041
+Threshold used: 0.2
+
+| Group | Test orders | Positives | Predicted risky | Share risky | Recall | Precision |
+|---|---|---|---|---|---|---|
+| Metro | 634 | 67 | 75 | 0.1183 | 0.4328 | 0.3867 |
+| Tier-2 | 166 | 18 | 31 | 0.1867 | 0.5000 | 0.2903 |
+
+Absolute gaps (Metro vs Tier-2):
+Share predicted risky: 0.0685
+Recall: 0.0672
+Precision: 0.0963

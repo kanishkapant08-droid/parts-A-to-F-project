@@ -462,3 +462,65 @@ def save_models():
     print("v1 test ROC AUC:", round(auc1, 4), "F1@0.5:", round(f1_1, 4))
     print("v2 test ROC AUC:", round(auc2, 4), "F1@0.5:", round(f1_2, 4), "F1@0.2:", round(f1_2t, 4))
     print("Saved models/model_v1.pkl, models/model_v2.pkl, models/feature_columns.json, models/model_registry.md")
+
+
+def feature_importance_report():
+    """Random forest OOB score, top-10 impurity importance and test-set permutation importance."""
+    from sklearn.inspection import permutation_importance
+
+    X_train, X_test, y_train, y_test = prepare_data()
+    rf = RandomForestClassifier(
+        n_estimators=300, random_state=42, oob_score=True, n_jobs=-1
+    )
+    rf.fit(X_train, y_train)
+    print("OOB score:", round(rf.oob_score_, 4))
+
+    imp = pd.Series(rf.feature_importances_, index=X_train.columns).sort_values(ascending=False)
+    top10 = imp.head(10).index.tolist()
+
+    perm = permutation_importance(
+        rf, X_test, y_test, scoring="roc_auc",
+        n_repeats=10, random_state=42, n_jobs=1
+    )
+    perm_mean = pd.Series(perm.importances_mean, index=X_test.columns)
+    perm_std = pd.Series(perm.importances_std, index=X_test.columns)
+
+    print("\n| Rank | Feature | Impurity importance | Permutation importance (mean AUC drop) | Std |")
+    print("|---|---|---|---|---|")
+    for rank, name in enumerate(top10, start=1):
+        print(f"| {rank} | {name} | {imp[name]:.4f} | {perm_mean[name]:.4f} | {perm_std[name]:.4f} |")
+
+
+def fairness_check():
+    """Champion (model_v2) at RISK_THRESHOLD, compared across Metro and Tier-2 on the test set."""
+    import joblib
+    from src.predict import RISK_THRESHOLD
+
+    X_train, X_test, y_train, y_test = prepare_data()
+    model = joblib.load("models/model_v2.pkl")
+    probs = model.predict_proba(X_test)[:, 1]
+    pred = (probs >= RISK_THRESHOLD).astype(int)
+    y = y_test.to_numpy()
+
+    groups = {
+        "Metro": (X_test["city_tier_Metro"] == 1).to_numpy(),
+        "Tier-2": (X_test["city_tier_Tier-2"] == 1).to_numpy(),
+    }
+    results = {}
+    print(f"Threshold used: {RISK_THRESHOLD}")
+    print("\n| Group | Test orders | Positives | Predicted risky | Share risky | Recall | Precision |")
+    print("|---|---|---|---|---|---|---|")
+    for name, mask in groups.items():
+        yt, yp = y[mask], pred[mask]
+        n, pos, flagged = len(yt), int(yt.sum()), int(yp.sum())
+        tp = int(((yp == 1) & (yt == 1)).sum())
+        share = flagged / n
+        recall = tp / pos if pos else float("nan")
+        precision = tp / flagged if flagged else float("nan")
+        results[name] = (share, recall, precision)
+        print(f"| {name} | {n} | {pos} | {flagged} | {share:.4f} | {recall:.4f} | {precision:.4f} |")
+
+    print("\nAbsolute gaps (Metro vs Tier-2):")
+    print(f"Share predicted risky: {abs(results['Metro'][0] - results['Tier-2'][0]):.4f}")
+    print(f"Recall: {abs(results['Metro'][1] - results['Tier-2'][1]):.4f}")
+    print(f"Precision: {abs(results['Metro'][2] - results['Tier-2'][2]):.4f}")
