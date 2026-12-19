@@ -1,0 +1,26 @@
+
+RANDOM FOREST RESULTS
+Confusion Matrix:
+[[714   1]
+ [ 69  16]]
+Precision: 0.9412
+Recall: 0.1882
+F1 Score: 0.3137
+ROC AUC: 0.7375
+OOB Score: 0.9041
+
+L1 Logistic Regression
+Precision: 0.9
+Recall: 0.21176470588235294
+F1: 0.34285714285714286
+ROC AUC: 0.7917400246812011
+Exact zero coefficients: 8
+Features removed: ['delivery_distance_km', 'promised_eta_min', 'value_per_item', 'cuisine_category_North Indian', 'payment_mode_Card', 'payment_mode_Wallet', 'segment_1', 'segment_2']
+
+L2 Logistic Regression
+Precision: 0.9
+Recall: 0.21176470588235294
+F1: 0.34285714285714286
+ROC AUC: 0.7902097902097902
+Exact zero coefficients: 0
+Features removed: []
