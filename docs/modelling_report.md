@@ -176,15 +176,6 @@ L1 provides a more compact model, although the improvement in ROC AUC is small.
 
 Solver note: both logistic regressions used solver="saga" (L1 needs a solver that supports it; lbfgs raises an error), with standardised features, C=1.0 and max_iter=2000.
 
-## Split counts and always-no-refund baseline
-
-| Part | Rows | No refund | Refund |
-|---|---|---|---|
-| Train (80%) | 3200 | 2858 | 342 |
-| Test (20%) | 800 | 715 | 85 |
-
-A model that always predicts "no refund" scores 715 / 800 = 0.8938 accuracy on the test set. The tuned logistic regression reaches 0.9137, so accuracy alone hides how few refunds are caught.
-
 ## Overfitting check: training score versus cross-validated score
 
 | Model | Training ROC AUC | 5-fold CV mean ROC AUC | Gap | Verdict |
