@@ -1,0 +1,56 @@
+embedding matrix shapes: (720, 384) (180, 384)
+
+Optimiser AdamW, lr=0.01, weight_decay=0.0001, dropout=0.3, epochs=200
+
+| Epoch | Training loss |
+|---|---|
+| 10 | 0.4352 |
+| 20 | 0.1051 |
+| 30 | 0.0450 |
+| 40 | 0.0265 |
+| 50 | 0.0143 |
+| 60 | 0.0104 |
+| 70 | 0.0056 |
+| 80 | 0.0049 |
+| 90 | 0.0050 |
+| 100 | 0.0050 |
+| 110 | 0.0041 |
+| 120 | 0.0040 |
+| 130 | 0.0027 |
+| 140 | 0.0037 |
+| 150 | 0.0028 |
+| 160 | 0.0011 |
+| 170 | 0.0018 |
+| 180 | 0.0017 |
+| 190 | 0.0014 |
+| 200 | 0.0010 |
+
+Train accuracy: 1.0000 | Test accuracy: 0.9778
+
+                       precision    recall  f1-score   support
+
+       app_or_account     0.9355    0.9667    0.9508        30
+         food_quality     1.0000    0.9667    0.9831        30
+        late_delivery     1.0000    0.9667    0.9831        30
+      payment_failure     0.9677    1.0000    0.9836        30
+        refund_status     0.9667    0.9667    0.9667        30
+wrong_or_missing_item     1.0000    1.0000    1.0000        30
+
+             accuracy                         0.9778       180
+            macro avg     0.9783    0.9778    0.9779       180
+         weighted avg     0.9783    0.9778    0.9779       180
+
+Macro-F1: 0.9779
+
+Confusion matrix (rows = true, columns = predicted):
+
+| true \ pred | app_or_account | food_quality | late_delivery | payment_failure | refund_status | wrong_or_missing_item | row total |
+|---|---|---|---|---|---|---|---|
+| app_or_account | 29 | 0 | 0 | 1 | 0 | 0 | 30 |
+| food_quality | 0 | 29 | 0 | 0 | 1 | 0 | 30 |
+| late_delivery | 1 | 0 | 29 | 0 | 0 | 0 | 30 |
+| payment_failure | 0 | 0 | 0 | 30 | 0 | 0 | 30 |
+| refund_status | 1 | 0 | 0 | 0 | 29 | 0 | 30 |
+| wrong_or_missing_item | 0 | 0 | 0 | 0 | 0 | 30 | 30 |
+
+Saved models/ticket_mlp_v1.pt, models/ticket_labels.json, data/processed/ticket_preds_mlp.csv
