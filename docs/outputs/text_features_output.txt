@@ -1,0 +1,39 @@
+== Class balance ==
+category
+refund_status            150
+wrong_or_missing_item    150
+payment_failure          150
+late_delivery            150
+app_or_account           150
+food_quality             150
+
+== Stemming (Porter) vs lemmatization (WordNet) ==
+distinct words: 179 | words where the two differ: 81
+  application    stem=applic       lemma=application
+  arrive         stem=arriv        lemma=arrive
+  arrived        stem=arriv        lemma=arrived
+  arrives        stem=arriv        lemma=arrives
+  asked          stem=ask          lemma=asked
+  awful          stem=aw           lemma=awful
+  balance        stem=balanc       lemma=balance
+  cancellation   stem=cancel       lemma=cancellation
+  cancelled      stem=cancel       lemma=cancelled
+  change         stem=chang        lemma=change
+  charged        stem=charg        lemma=charged
+  circling       stem=circl        lemma=circling
+  coffee         stem=coffe        lemma=coffee
+  confirmed      stem=confirm      lemma=confirmed
+  continue       stem=continu      lemma=continue
+
+== Bag of Words and TF-IDF ==
+BoW: vocabulary=170, shape=(900, 170), zero cells=96.13%
+TF-IDF: vocabulary=170, shape=(900, 170), zero cells=96.13%
+
+== tfidf_manual worked example ==
+ticket id: T0545 | original: I was promised a refund but nothing has come back to my account, very disappointed!!!
+tokens: ['promis', 'refund', 'come', 'account', 'disappoint']
+TF = 1 / 5 = 0.200000
+IDF = ln(900 / 129) = 1.942582
+TF*IDF = 0.200000 * 1.942582 = 0.388516
+tfidf_manual returns: 0.388516
+top 5 terms: [('come', 0.716704), ('promis', 0.562682), ('account', 0.522548), ('disappoint', 0.507943), ('refund', 0.388516)]

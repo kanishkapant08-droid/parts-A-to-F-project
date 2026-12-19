@@ -33,3 +33,18 @@ def preprocess(s):
 def preprocess_to_string(s):
     """preprocess() joined into one string, for vectorisers."""
     return " ".join(preprocess(s))
+
+
+def tfidf_manual(corpus, doc_index, term):
+    """TF = count(term in doc) / total terms in doc; IDF = ln(N / docs containing term); returns TF * IDF.
+    corpus is a list of token lists (e.g. preprocess() output for each ticket)."""
+    import math
+
+    doc = corpus[doc_index]
+    if not doc:
+        return 0.0
+    tf = doc.count(term) / len(doc)
+    docs_with_term = sum(1 for d in corpus if term in d)
+    if docs_with_term == 0:
+        return 0.0
+    return tf * math.log(len(corpus) / docs_with_term)
