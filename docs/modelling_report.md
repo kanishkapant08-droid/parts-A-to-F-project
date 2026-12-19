@@ -204,3 +204,28 @@ Source: docs/outputs/fairness_output.txt. Tier-2 has only 18 positive test order
 | models/model_v2.pkl | Tuned XGBoost (champion by CV ROC AUC 0.7723) | n_estimators=400, max_depth=3, learning_rate=0.01, subsample=0.7, colsample_bytree=0.8 | 0.7881 | 0.3462 at 0.5; 0.3979 at 0.2 |
 
 Full registry: models/model_registry.md.
+
+## Random forest feature importance
+
+OOB score: 0.9041 (untuned forest, 300 trees)
+
+| Rank | Feature | Impurity importance | Permutation importance (mean AUC drop) | Std |
+|---|---|---|---|---|
+| 1 | delay_ratio | 0.1077 | 0.0385 | 0.0167 |
+| 2 | delay_min | 0.1031 | 0.0373 | 0.0172 |
+| 3 | actual_delivery_min | 0.0908 | 0.0113 | 0.0106 |
+| 4 | value_per_item | 0.0564 | -0.0081 | 0.0076 |
+| 5 | delivery_distance_km | 0.0556 | -0.0052 | 0.0080 |
+| 6 | order_value_inr | 0.0554 | -0.0082 | 0.0081 |
+| 7 | customer_tenure_days | 0.0545 | 0.0016 | 0.0047 |
+| 8 | avg_order_value_inr | 0.0537 | -0.0054 | 0.0069 |
+| 9 | restaurant_rating | 0.0531 | 0.0202 | 0.0108 |
+| 10 | promised_eta_min | 0.0468 | -0.0056 | 0.0084 |
+
+Permutation importance is the mean drop in test ROC AUC over 10 shuffles (scoring=roc_auc, for reporting only). Source: docs/outputs/importance_output.txt.
+
+### Interpretation
+
+The top features make business sense: delay_ratio and delay_min, the lateness of the delivery against its promised time, lead the ranking, and restaurant_rating also carries signal, since late deliveries and poorly rated restaurants are the usual reasons customers ask for refunds.
+
+Permutation importance on the test set (scoring roc_auc) shows signal for: delay_ratio (+0.0385), delay_min (+0.0373), actual_delivery_min (+0.0113), customer_tenure_days (+0.0016), restaurant_rating (+0.0202). It shows no real signal (shuffling does not lower the AUC) for: value_per_item (-0.0081), delivery_distance_km (-0.0052), order_value_inr (-0.0082), avg_order_value_inr (-0.0054), promised_eta_min (-0.0056). These features rank high on impurity importance only because continuous columns with many split points are favoured; distance and promised_eta_min matter only through the delay they help create. actual_delivery_min is a weak signal (its mean is about one standard deviation), probably because it is another way of describing the delay.
