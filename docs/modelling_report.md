@@ -141,17 +141,17 @@ The tuned XGBoost model was evaluated at probability thresholds of 0.2, 0.3, 0.4
 
 Business cost was calculated using:
 
-- False positive: ₹15
-- False negative: ₹120
+- False positive: INR 15
+- False negative: INR 120
 
 | Threshold | Total business cost |
 |---|---:|
-| 0.2 | ₹6,660 |
-| 0.3 | ₹7,245 |
-| 0.4 | ₹7,665 |
-| 0.5 | ₹8,055 |
+| 0.2 | INR 6,660 |
+| 0.3 | INR 7,245 |
+| 0.4 | INR 7,665 |
+| 0.5 | INR 8,055 |
 
-Threshold 0.2 produced the lowest total business cost of ₹6,660 and was selected as the project's refund-risk threshold.
+Threshold 0.2 produced the lowest total business cost of INR 6,660 and was selected as the project's refund-risk threshold.
 
 The selected threshold is configured as `RISK_THRESHOLD = 0.2` in `src/predict.py`.
 
@@ -173,3 +173,43 @@ L1 and L2 Logistic Regression were compared using the same train-test split and 
 L1 regularization removed 8 features by assigning them zero coefficients, while L2 retained all features. Both models achieved identical precision, recall and F1 scores. L1 achieved a slightly higher ROC AUC.
 
 L1 provides a more compact model, although the improvement in ROC AUC is small.
+
+Solver note: both logistic regressions used solver="saga" (L1 needs a solver that supports it; lbfgs raises an error), with standardised features, C=1.0 and max_iter=2000.
+
+## Split counts and always-no-refund baseline
+
+| Part | Rows | No refund | Refund |
+|---|---|---|---|
+| Train (80%) | 3200 | 2858 | 342 |
+| Test (20%) | 800 | 715 | 85 |
+
+A model that always predicts "no refund" scores 715 / 800 = 0.8938 accuracy on the test set. The tuned logistic regression reaches 0.9137, so accuracy alone hides how few refunds are caught.
+
+## Overfitting check: training score versus cross-validated score
+
+| Model | Training ROC AUC | 5-fold CV mean ROC AUC | Gap | Verdict |
+|---|---|---|---|---|
+| Logistic regression | 0.7867 | 0.7636 | 0.0230 | No meaningful overfitting |
+| Random forest (untuned) | 1.0000 | 0.7388 | 0.2612 | Heavy overfitting |
+| XGBoost (untuned) | 0.9905 | 0.7368 | 0.2537 | Heavy overfitting |
+
+Source: docs/outputs/cv_output.txt. The untuned forest and XGBoost memorise the training orders; the tuned versions use shallower trees (max_depth 5 and 3) and generalise better (CV AUC 0.7638 and 0.7723).
+
+## Fairness check (champion model_v2 at RISK_THRESHOLD 0.2, test set)
+
+| Group | Test orders | Positives | Predicted risky | Share risky | Recall | Precision |
+|---|---|---|---|---|---|---|
+| Metro | 634 | 67 | 75 | 0.1183 | 0.4328 | 0.3867 |
+| Tier-2 | 166 | 18 | 31 | 0.1867 | 0.5000 | 0.2903 |
+| Absolute gap | | | | 0.0685 | 0.0672 | 0.0963 |
+
+Source: docs/outputs/fairness_output.txt. Tier-2 has only 18 positive test orders, so one order moves its recall by about 5.6 points and these gaps are indicative only.
+
+## Model versions
+
+| File | Model | Key hyperparameters | Test ROC AUC | Test F1 |
+|---|---|---|---|---|
+| models/model_v1.pkl | Logistic regression with scaler (untuned baseline) | max_iter=1000, L2 | 0.7901 | 0.3429 at 0.5 |
+| models/model_v2.pkl | Tuned XGBoost (champion by CV ROC AUC 0.7723) | n_estimators=400, max_depth=3, learning_rate=0.01, subsample=0.7, colsample_bytree=0.8 | 0.7881 | 0.3462 at 0.5; 0.3979 at 0.2 |
+
+Full registry: models/model_registry.md.
