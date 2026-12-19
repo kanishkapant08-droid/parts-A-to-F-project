@@ -48,3 +48,15 @@ def tfidf_manual(corpus, doc_index, term):
     if docs_with_term == 0:
         return 0.0
     return tf * math.log(len(corpus) / docs_with_term)
+
+
+def get_ticket_split(path="data/raw/tickets.csv"):
+    """80/20 split of tickets, stratified on category, random_state=42 (shared by both classifiers)."""
+    import pandas as pd
+    from sklearn.model_selection import train_test_split
+
+    df = pd.read_csv(path)
+    train, test = train_test_split(
+        df, test_size=0.20, random_state=42, stratify=df["category"]
+    )
+    return train.reset_index(drop=True), test.reset_index(drop=True)
