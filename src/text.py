@@ -60,3 +60,55 @@ def get_ticket_split(path="data/raw/tickets.csv"):
         df, test_size=0.20, random_state=42, stratify=df["category"]
     )
     return train.reset_index(drop=True), test.reset_index(drop=True)
+
+
+_ROUTER = {}
+
+
+def classify_ticket(text):
+    """Route a ticket with the MLP classifier. Returns (category, confidence)."""
+    import json
+
+    import torch
+
+    from src.embeddings import embed_texts
+    from src.train_mlp import TicketMLP, light_clean
+
+    if "model" not in _ROUTER:
+        with open("models/ticket_labels.json") as f:
+            labels = json.load(f)
+        model = TicketMLP(n_out=len(labels))
+        model.load_state_dict(torch.load("models/ticket_mlp_v1.pt"))
+        model.eval()
+        _ROUTER["model"], _ROUTER["labels"] = model, labels
+    x = torch.tensor(embed_texts([light_clean(text)]))
+    with torch.no_grad():
+        probs = torch.softmax(_ROUTER["model"](x), dim=1)[0]
+    i = int(probs.argmax())
+    return _ROUTER["labels"][i], float(probs[i])
+
+
+_ROUTER = {}
+
+
+def classify_ticket(text):
+    """Route a ticket with the MLP classifier. Returns (category, confidence)."""
+    import json
+
+    import torch
+
+    from src.embeddings import embed_texts
+    from src.train_mlp import TicketMLP, light_clean
+
+    if "model" not in _ROUTER:
+        with open("models/ticket_labels.json") as f:
+            labels = json.load(f)
+        model = TicketMLP(n_out=len(labels))
+        model.load_state_dict(torch.load("models/ticket_mlp_v1.pt"))
+        model.eval()
+        _ROUTER["model"], _ROUTER["labels"] = model, labels
+    x = torch.tensor(embed_texts([light_clean(text)]))
+    with torch.no_grad():
+        probs = torch.softmax(_ROUTER["model"](x), dim=1)[0]
+    i = int(probs.argmax())
+    return _ROUTER["labels"][i], float(probs[i])
