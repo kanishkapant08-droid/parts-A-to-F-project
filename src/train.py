@@ -328,6 +328,7 @@ def evaluate_thresholds():
     probabilities = model.predict_proba(X_test)[:, 1]
 
     thresholds = [0.2, 0.3, 0.4, 0.5]
+    costs = {}
 
     for threshold in thresholds:
         predictions = (probabilities >= threshold).astype(int)
@@ -353,9 +354,12 @@ def evaluate_thresholds():
         print(f"Precision: {precision:.4f}")
         print(f"Recall: {recall:.4f}")
         print(f"F1: {f1:.4f}")
-        print(f"Total Cost: ₹{total_cost}")
+        print(f"Total Cost: INR {total_cost}")
+        costs[threshold] = total_cost
 
-()
+    best_threshold = min(costs, key=costs.get)
+    print(f"\nCheapest threshold: {best_threshold} (INR {costs[best_threshold]})")
+    return best_threshold
     
 def compare_l1_l2():
     X_train, X_test, y_train, y_test = prepare_data()
