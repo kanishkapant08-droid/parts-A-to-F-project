@@ -412,3 +412,53 @@ def compare_l1_l2():
         )
         print("Exact zero coefficients:", zero_count)
         print("Features removed:", removed_features)
+
+
+def save_models():
+    """Save v1 (untuned logistic regression) and v2 (tuned XGBoost champion) with joblib."""
+    import json
+    import os
+    from datetime import date
+
+    import joblib
+
+    os.makedirs("models", exist_ok=True)
+    X_train, X_test, y_train, y_test = prepare_data()
+
+    # v1: best untuned baseline, scaler bundled so raw features can be scored directly
+    v1 = Pipeline([
+        ("scaler", StandardScaler()),
+        ("model", LogisticRegression(max_iter=1000, random_state=42)),
+    ])
+    v1.fit(X_train, y_train)
+    p1 = v1.predict_proba(X_test)[:, 1]
+
+    # v2: champion chosen by cross-validated ROC AUC (tuned XGBoost)
+    search = tune_xgboost()
+    v2 = getattr(search, "best_estimator_", search)
+    p2 = v2.predict_proba(X_test)[:, 1]
+
+    joblib.dump(v1, "models/model_v1.pkl")
+    joblib.dump(v2, "models/model_v2.pkl")
+    with open("models/feature_columns.json", "w") as f:
+        json.dump(list(X_train.columns), f)
+
+    auc1 = roc_auc_score(y_test, p1)
+    f1_1 = f1_score(y_test, (p1 >= 0.5).astype(int), zero_division=0)
+    auc2 = roc_auc_score(y_test, p2)
+    f1_2 = f1_score(y_test, (p2 >= 0.5).astype(int), zero_division=0)
+    f1_2t = f1_score(y_test, (p2 >= 0.2).astype(int), zero_division=0)
+    keys = ("n_estimators", "max_depth", "learning_rate", "subsample", "colsample_bytree")
+    params2 = {k: v2.get_params()[k] for k in keys}
+
+    today = date.today().isoformat()
+    with open("models/model_registry.md", "w") as f:
+        f.write("# Model registry\n\n")
+        f.write("| File | Training data | Model type | Key hyperparameters | Test ROC AUC | Test F1 | Date |\n")
+        f.write("|---|---|---|---|---|---|---|\n")
+        f.write(f"| model_v1.pkl | data/processed/orders_model.csv | Logistic regression (scaler + model, untuned) | max_iter=1000, L2 default | {auc1:.4f} | {f1_1:.4f} (threshold 0.5) | {today} |\n")
+        f.write(f"| model_v2.pkl | data/processed/orders_model.csv | XGBoost (RandomizedSearchCV champion) | {params2} | {auc2:.4f} | {f1_2:.4f} (threshold 0.5), {f1_2t:.4f} (threshold 0.2) | {today} |\n")
+
+    print("v1 test ROC AUC:", round(auc1, 4), "F1@0.5:", round(f1_1, 4))
+    print("v2 test ROC AUC:", round(auc2, 4), "F1@0.5:", round(f1_2, 4), "F1@0.2:", round(f1_2t, 4))
+    print("Saved models/model_v1.pkl, models/model_v2.pkl, models/feature_columns.json, models/model_registry.md")
