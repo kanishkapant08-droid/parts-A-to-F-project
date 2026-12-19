@@ -153,6 +153,8 @@ Business cost was calculated using:
 
 Threshold 0.2 produced the lowest total business cost of INR 6,660 and was selected as the project's refund-risk threshold.
 
+Limitation: this threshold was chosen by looking at the test set (the one decision the brief allows to be made there), so the INR 6,660 cost is slightly optimistic for new data.
+
 The selected threshold is configured as `RISK_THRESHOLD = 0.2` in `src/predict.py`.
 
 **Limitation:** The threshold was selected using test-set results. A separate validation set would provide a more reliable estimate of future business performance.
@@ -173,6 +175,8 @@ L1 and L2 Logistic Regression were compared using the same train-test split and 
 L1 regularization removed 8 features by assigning them zero coefficients, while L2 retained all features. Both models achieved identical precision, recall and F1 scores. L1 achieved a slightly higher ROC AUC.
 
 L1 provides a more compact model, although the improvement in ROC AUC is small.
+
+Features removed by L1 (coefficient exactly zero): delivery_distance_km, promised_eta_min, value_per_item, cuisine_category_North Indian, payment_mode_Card, payment_mode_Wallet, segment_1, segment_2. The delay and rating features that carry the signal were kept. Source: docs/outputs/l1_l2_output.txt.
 
 Solver note: both logistic regressions used solver="saga" (L1 needs a solver that supports it; lbfgs raises an error), with standardised features, C=1.0 and max_iter=2000.
 
