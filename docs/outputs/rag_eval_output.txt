@@ -1,0 +1,54 @@
+| # | Question | Correct | Section top-1 | Fixed top-1 (policy) | Keyword top-1 (score) |
+|---|---|---|---|---|---|
+| 1 | My food reached after an hour, do I get anything for the wait? | P01 | P04 (NO) | F004 -> P04 (NO) | P04 score 2 (NO) |
+| 2 | How long until the money is back in my bank account after cancelling? | P02 | P02 (yes) | F002 -> P02 (yes) | P05 score 1 (NO) |
+| 3 | They forgot to include my raita | P03 | P03 (yes) | F003 -> P03 (yes) | P01 score 0 (NO) |
+| 4 | The biryani was stone cold and soggy when it arrived | P04 | P04 (yes) | F004 -> P04 (yes) | P04 score 1 (yes) |
+| 5 | Amount debited from my UPI but the order did not go through | P05 | P05 (yes) | F005 -> P05 (yes) | P02 score 2 (NO) |
+| 6 | Can I pay by cash for a 3000 rupee order? | P06 | P06 (yes) | F007 -> P06 (yes) | P01 score 1 (NO) |
+| 7 | I changed my mind right after placing the order, any charge? | P07 | P07 (yes) | F008 -> P07 (yes) | P07 score 3 (yes) |
+| 8 | Can I use two coupons together? | P08 | P08 (yes) | F009 -> P08 (yes) | P01 score 0 (NO) |
+| 9 | I got a new SIM and need to update my registered number | P09 | P09 (yes) | F010 -> P09 (yes) | P09 score 2 (yes) |
+| 10 | The app freezes whenever I open the cart | P10 | P10 (yes) | F012 -> P10 (yes) | P10 score 1 (yes) |
+| 11 | Do Gold members pay delivery fee on small orders? | P11 | P11 (yes) | F007 -> P06 (NO) | P11 score 4 (yes) |
+| 12 | Nobody solved my issue for three days, who do I talk to? | P12 | P03 (NO) | F014 -> P12 (yes) | P02 score 1 (NO) |
+
+Hit counts out of 12:
+- Section chunks: hit@1 = 10/12 (83%), hit@3 = 11/12 (92%)
+- Fixed 200-char chunks: hit@1 = 10/12 (83%), hit@3 = 11/12 (92%)
+- Keyword baseline: hit@1 = 5/12 (42%), hit@3 = 8/12 (67%)
+
+Keyword baseline fails but semantic succeeds (question, keyword top-1, query words after stop-word removal):
+- Q2 (P02): How long until the money is back in my bank account after cancelling? | keyword top-1 P05 | words ['account', 'bank', 'cancelling', 'long', 'money']
+- Q3 (P03): They forgot to include my raita | keyword top-1 P01 | words ['forgot', 'include', 'raita']
+- Q5 (P05): Amount debited from my UPI but the order did not go through | keyword top-1 P02 | words ['debited', 'did', 'order', 'upi']
+- Q6 (P06): Can I pay by cash for a 3000 rupee order? | keyword top-1 P01 | words ['3000', 'cash', 'order', 'pay', 'rupee']
+- Q8 (P08): Can I use two coupons together? | keyword top-1 P01 | words ['coupons', 'use']
+
+Semantic top-1 failures (question, correct policy, top-3 returned):
+- Q1: My food reached after an hour, do I get anything for the wait? | correct P01 | got ['P04', 'P03', 'P01']
+- Q12: Nobody solved my issue for three days, who do I talk to? | correct P12 | got ['P03', 'P10', 'P05']
+
+Top-1 cosine scores:
+| Query | Type | Top-1 | Score |
+|---|---|---|---|
+| My food reached after an hour, do I get anything for the wait? | in-scope (P01) | P04 | 0.3832 |
+| How long until the money is back in my bank account after cancelling? | in-scope (P02) | P02 | 0.5258 |
+| They forgot to include my raita | in-scope (P03) | P03 | 0.2592 |
+| The biryani was stone cold and soggy when it arrived | in-scope (P04) | P04 | 0.2352 |
+| Amount debited from my UPI but the order did not go through | in-scope (P05) | P05 | 0.4813 |
+| Can I pay by cash for a 3000 rupee order? | in-scope (P06) | P06 | 0.5299 |
+| I changed my mind right after placing the order, any charge? | in-scope (P07) | P07 | 0.3642 |
+| Can I use two coupons together? | in-scope (P08) | P08 | 0.3919 |
+| I got a new SIM and need to update my registered number | in-scope (P09) | P09 | 0.4738 |
+| The app freezes whenever I open the cart | in-scope (P10) | P10 | 0.5293 |
+| Do Gold members pay delivery fee on small orders? | in-scope (P11) | P11 | 0.6077 |
+| Nobody solved my issue for three days, who do I talk to? | in-scope (P12) | P03 | 0.3156 |
+| What is the capital of Australia? | out-of-scope | P01 | 0.0665 |
+| Recommend a good laptop under 60000 rupees | out-of-scope | P06 | 0.1769 |
+| How do I invest in mutual funds? | out-of-scope | P02 | 0.0545 |
+
+Lowest in-scope top-1 score: 0.2352 | highest out-of-scope top-1 score: 0.1769
+Midpoint: 0.2061
+In-scope below the midpoint (wrongly refused): 0/12
+Out-of-scope at or above the midpoint (wrongly answered): 0/3
