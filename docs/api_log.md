@@ -226,3 +226,28 @@ Response (HTTP 422, 1.4 ms):
 {"detail": [{"type": "string_too_short", "loc": ["body", "session_id"], "msg": "String should have at least 1 character", "input": "", "ctx": {"min_length": 1}}]}
 ```
 
+
+## Batch versus real-time prediction
+
+Measured with src/time_predictions.py (docs/outputs/timing_output.txt), after one warm-up call:
+
+```
+| Mode | Calls | Total time | Time per order |
+|---|---|---|---|
+| predict_one (average of 100 calls) | 100 | 1.289 s | 12.891 ms |
+| predict_batch (all 4000 orders, one call) | 1 | 0.038 s | 0.009 ms |
+
+Average predict_one time over 100 calls: 12.891 ms
+predict_batch total time for 4000 orders: 0.038 s
+Max abs difference, predict_one vs predict_batch (20 orders, in memory): 0.00e+00
+Max abs difference after the CSV round trip (20 orders): 4.13e-09
+Agree within 1e-9 in memory: True | within 1e-6 through CSV: True
+Flagged as high risk at RISK_THRESHOLD: 499 of 4000
+```
+
+Use cases in this project:
+
+- **Batch (predict_batch):** the nightly list of orders to check proactively. All of the day's delivered orders are scored in one call (about 0.009 ms per order), and the orders at or above RISK_THRESHOLD go on a review list before customers complain; nobody is waiting for the answer.
+- **Real time (predict_one, /predict-risk):** a live chat or call where an agent or the Part E agent needs the risk of one specific order right now. It costs about 13 ms per order, which is fast enough for a conversation, but too slow to run over every order one by one.
+- **Why:** batch amortises the feature building and model loading over thousands of rows; real time pays that cost on every call but returns an answer immediately for one record.
+- Both modes use the same code path, so they return identical probabilities (maximum difference 0.0 in memory).
