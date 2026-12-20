@@ -48,7 +48,20 @@ python -m src.train_mlp                          # models/ticket_mlp_v1.pt, tick
 python -c "from src.train import save_models; save_models()"                              # models/model_v1.pkl, model_v2.pkl, feature_columns.json, model_registry.md
 python -c "from src.rag import build_store; build_store()"                                # data/processed/policy_store.json
 python -m src.run_scenarios                      # 12-turn session and 8 agent scenarios
-HF_HUB_OFFLINE=1 uvicorn app:app --host 127.0.0.1 --port 8000   # API on localhost
+# Printed results behind the reports (committed copies are in docs/outputs/)
+python -c "from src.train import compare_cross_validation; compare_cross_validation()"
+python -c "from src.train import tune_random_forest; tune_random_forest()"
+python -c "from src.train import tune_xgboost; tune_xgboost()"
+python -c "from src.train import evaluate_thresholds; evaluate_thresholds()"
+python -c "from src.train import compare_l1_l2; compare_l1_l2()"
+python -c "from src.train import feature_importance_report; feature_importance_report()"
+python -c "from src.train import fairness_check; fairness_check()"
+python -m src.check_rag_basics
+python -m src.eval_rag
+python -m src.check_answers
+python -m src.time_predictions
+# Serve the API (leave it running); in a second terminal run: python -m src.make_api_log
+HF_HUB_OFFLINE=1 uvicorn app:app --host 127.0.0.1 --port 8000
 {F}
 Report-building scripts (`src/make_*_report.py`, `src/make_readme.py`) assemble the Markdown in `docs/` from the saved outputs in `docs/outputs/`.
 
