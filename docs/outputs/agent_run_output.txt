@@ -1,0 +1,113 @@
+## 12-turn session
+
+### Turn 1
+- User: Hi, I am Aarav from Pune.
+- Answer: Hello Aarav from Pune, nice to meet you. Share an order number or ask a care policy question and I will help. [MEMORY]
+- Tools called: none
+- Buffer view: 29 tokens (limit 150); older turns dropped from the view: 0
+- Recalled turns: -
+
+### Turn 2
+- User: My order ORD000266 was very late.
+- Answer: Order ORD000266 was promised in 30 minutes and delivered in 134, a delay of 104 minutes. Under policy P01 you receive INR 100 as wallet credit. [P01]
+- Tools called: ['get_order_details', 'check_delay_compensation']
+- Buffer view: 62 tokens (limit 150); older turns dropped from the view: 0
+- Recalled turns: turn 1 (similarity 0.1524)
+
+### Turn 3
+- User: Will I get any compensation for it?
+- Answer: Order ORD000266 was promised in 30 minutes and delivered in 134, a delay of 104 minutes. Under policy P01 you receive INR 100 as wallet credit. [P01]
+- Tools called: ['get_order_details', 'check_delay_compensation']
+- Buffer view: 96 tokens (limit 150); older turns dropped from the view: 0
+- Recalled turns: turn 2 (similarity 0.1132); turn 1 (similarity 0.0451)
+
+### Turn 4
+- User: Also what is the refund timeline for UPI?
+- Answer: Approved refunds go back to the original payment method. Wallet refunds are instant, UPI refunds take 2 to 3 business days, and card refunds take 5 to 7 business days. Refund timelines start when the refund is approved, not when the order was placed. [P02]
+- Tools called: ['search_policy']
+- Buffer view: 149 tokens (limit 150); older turns dropped from the view: 0
+- Recalled turns: turn 2 (similarity 0.2707); turn 3 (similarity 0.2178)
+
+### Turn 5
+- User: Can I use two promo codes next time?
+- Answer: Only one promo code can be applied to an order. Expired or minimum-value-not-met codes are rejected at checkout. Discounts are not combinable with wallet cashback offers. [P08]
+- Tools called: ['search_policy']
+- Buffer view: 149 tokens (limit 150); older turns dropped from the view: 3
+- Recalled turns: turn 2 (similarity 0.2399); turn 3 (similarity 0.1533)
+
+### Turn 6
+- User: How do I change my registered mobile number?
+- Answer: The registered mobile number can be changed from the account settings after verifying a one-time password sent to the existing number. Accounts locked after repeated failed sign-in attempts are unlocked after identity verification. [P09]
+- Tools called: ['search_policy']
+- Buffer view: 130 tokens (limit 150); older turns dropped from the view: 6
+- Recalled turns: turn 5 (similarity 0.2203); turn 2 (similarity 0.1347)
+
+### Turn 7
+- User: Do Gold members get free delivery?
+- Answer: Gold members get free delivery on orders above 199 INR and priority handling of care tickets. Membership is granted to customers with 12 or more orders in the last 90 days. [P11]
+- Tools called: ['search_policy']
+- Buffer view: 115 tokens (limit 150); older turns dropped from the view: 8
+- Recalled turns: turn 2 (similarity 0.1921); turn 3 (similarity 0.1879)
+
+### Turn 8
+- User: The app freezes on the cart page.
+- Answer: For crashes, freezing or blank screens, customers should update the app to the latest version and clear its cache. If the problem continues, care logs a technical ticket and shares the ticket number. [P10]
+- Tools called: ['search_policy']
+- Buffer view: 148 tokens (limit 150); older turns dropped from the view: 9
+- Recalled turns: turn 2 (similarity 0.1882); turn 7 (similarity 0.1296)
+
+### Turn 9
+- User: What is the cancellation fee after the restaurant accepts?
+- Answer: An order can be cancelled free of charge within 60 seconds of placing it. After the restaurant accepts the order, a cancellation fee equal to 50 percent of the order value applies. Once the order is picked up it cannot be cancelled. [P07]
+- Tools called: ['search_policy']
+- Buffer view: 131 tokens (limit 150); older turns dropped from the view: 12
+- Recalled turns: turn 4 (similarity 0.3241); turn 7 (similarity 0.3065)
+
+### Turn 10
+- User: Is Cash on Delivery allowed for a 2500 rupee order?
+- Answer: Cash on Delivery is available only for orders up to 2000 INR. Orders above 2000 INR must be paid online. Customers with repeated refused deliveries may lose the cash option. [P06]
+- Tools called: ['search_policy']
+- Buffer view: 134 tokens (limit 150); older turns dropped from the view: 14
+- Recalled turns: turn 7 (similarity 0.42); turn 9 (similarity 0.2303)
+
+### Turn 11
+- User: Remind me which order I complained about and what is my name?
+- Answer: Your name is Aarav and the last order you mentioned is ORD000266. [MEMORY]
+- Tools called: none
+- Buffer view: 118 tokens (limit 150); older turns dropped from the view: 16
+- Recalled turns: turn 2 (similarity 0.4922); turn 3 (similarity 0.188)
+
+### Turn 12
+- User: What did I ask earlier about changing my number?
+- Answer: Earlier, in turn 6, you asked: How do I change my registered mobile number? (recalled by vector memory, similarity 0.5552). [MEMORY]
+- Tools called: none
+- Buffer view: 148 tokens (limit 150); older turns dropped from the view: 16
+- Recalled turns: turn 6 (similarity 0.5552); turn 11 (similarity 0.3059)
+
+## Checks
+
+buffer view never above the limit: True
+turn 3 states delay 104 and INR 100: True
+turn 11 names ORD000266 and Aarav: True
+turn 11 older turns dropped from the buffer view: True
+turn 12 recalled turn: 6 | similarity: 0.5552
+turn 12 names turn 6: True
+
+## 8 scenarios
+
+| # | Message | Tools called | Delay / INR | Tag | Matches expected |
+|---|---|---|---|---|---|
+| 1 | ORD000266 was delivered so late, what do I get? | get_order_details, check_delay_compensation | 104 / 100 | P01 | yes |
+| 2 | Order ORD000047 arrived late | get_order_details, check_delay_compensation | 58 / 50 | P01 | yes |
+| 3 | ORD000009 reached after a long wait | get_order_details, check_delay_compensation | 30 / 50 | P01 | yes |
+| 4 | ORD000001 was a bit late | get_order_details, check_delay_compensation | 29 / 0 | P01 | yes |
+| 5 | ORD000002 was fine, just checking the status | get_order_details, check_delay_compensation | 8 / 0 | P01 | yes |
+| 6 | ORD999999 never reached me | get_order_details | - / - | - | yes |
+| 7 | Where is ORD00026? | none | - / - | - | yes |
+| 8 | How long does a card refund take? | search_policy | - / - | P02 | yes |
+
+## Validation refusals
+
+- Message 'Where is ORD00026?': tools called none; answer: Sorry, 'ORD00026' is not a valid order number. Order numbers look like ORD followed by six digits, for example ORD000123. Please check it and send it again.
+- Message '   ': tools called none; answer: Sorry, your message looks empty. Please tell me what you need help with, for example an order number or a care policy question.
+- Message 'ORD999999 never reached me': tools called ['get_order_details']; answer: Sorry, I could not find order ORD999999. Please check the order number and try again.
