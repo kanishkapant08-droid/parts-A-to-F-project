@@ -1,0 +1,26 @@
+MIN_SCORE = 0.2061
+| Query | Expected | Top-1 | Score | Answer tag |
+|---|---|---|---|---|
+| My food reached after an hour, do I get anything for the wait? | P01 | P04 | 0.3832 | P04 |
+| How long until the money is back in my bank account after cancelling? | P02 | P02 | 0.5258 | P02 |
+| They forgot to include my raita | P03 | P03 | 0.2592 | P03 |
+| The biryani was stone cold and soggy when it arrived | P04 | P04 | 0.2352 | P04 |
+| Amount debited from my UPI but the order did not go through | P05 | P05 | 0.4813 | P05 |
+| Can I pay by cash for a 3000 rupee order? | P06 | P06 | 0.5299 | P06 |
+| I changed my mind right after placing the order, any charge? | P07 | P07 | 0.3642 | P07 |
+| Can I use two coupons together? | P08 | P08 | 0.3919 | P08 |
+| I got a new SIM and need to update my registered number | P09 | P09 | 0.4738 | P09 |
+| The app freezes whenever I open the cart | P10 | P10 | 0.5293 | P10 |
+| Do Gold members pay delivery fee on small orders? | P11 | P11 | 0.6077 | P11 |
+| Nobody solved my issue for three days, who do I talk to? | P12 | P03 | 0.3156 | P03 |
+| What is the capital of Australia? | (none) | P01 | 0.0665 | REFUSED |
+| Recommend a good laptop under 60000 rupees | (none) | P06 | 0.1769 | REFUSED |
+| How do I invest in mutual funds? | (none) | P02 | 0.0545 | REFUSED |
+
+In-scope answers citing the correct policy ID: 10/12
+In-scope questions wrongly refused at MIN_SCORE: 0/12
+Out-of-scope questions correctly refused: 3/3 (exact text: 'No policy found for this question.')
+
+prompt has all five sections: True
+mock_llm deterministic: True
+example answer: If money is deducted but the order is not confirmed, the amount is reversed automatically within 48 hours. If the reversal has not appeared after 48 hours, the customer should contact care with the transaction reference. [P05]
