@@ -1,0 +1,11 @@
+| Mode | Calls | Total time | Time per order |
+|---|---|---|---|
+| predict_one (average of 100 calls) | 100 | 1.289 s | 12.891 ms |
+| predict_batch (all 4000 orders, one call) | 1 | 0.038 s | 0.009 ms |
+
+Average predict_one time over 100 calls: 12.891 ms
+predict_batch total time for 4000 orders: 0.038 s
+Max abs difference, predict_one vs predict_batch (20 orders, in memory): 0.00e+00
+Max abs difference after the CSV round trip (20 orders): 4.13e-09
+Agree within 1e-9 in memory: True | within 1e-6 through CSV: True
+Flagged as high risk at RISK_THRESHOLD: 499 of 4000
