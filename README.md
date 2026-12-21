@@ -17,6 +17,7 @@ Run these from the repository root, in order. Each step writes the files named n
 ```bash
 python src/generate_data.py                      # data/raw/orders.csv, tickets.csv, policies.md
 python -m src.pipeline                           # data/processed/orders_clean, orders_features, orders_model, customer_segments + models/segmenter.pkl
+python -m src.part_a_outputs                     # audit and EDA numbers behind docs/data_audit.md and docs/eda_findings.md
 python -c "from src.train_text import train_tfidf_classifier; train_tfidf_classifier()"   # models/ticket_tfidf_v1.pkl
 python -m src.train_mlp                          # models/ticket_mlp_v1.pt, ticket_labels.json
 python -c "from src.train import save_models; save_models()"                              # models/model_v1.pkl, model_v2.pkl, feature_columns.json, model_registry.md

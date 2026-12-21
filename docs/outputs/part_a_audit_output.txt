@@ -1,0 +1,63 @@
+== audit_orders(raw) ==
+-- shape
+(4080, 21)
+-- data_types
+order_id                    str
+customer_id                 str
+order_date                  str
+order_hour                int64
+city                        str
+city_tier                   str
+cuisine_category            str
+membership_level            str
+payment_mode                str
+weather                     str
+items_count               int64
+order_value_inr           int64
+delivery_distance_km    float64
+promised_eta_min          int64
+actual_delivery_min       int64
+restaurant_rating       float64
+customer_age            float64
+customer_tenure_days      int64
+orders_last_90d           int64
+avg_order_value_inr       int64
+refund_requested          int64
+dtype: object
+-- missing_values
+order_id                  0
+customer_id               0
+order_date                0
+order_hour                0
+city                      0
+city_tier                 0
+cuisine_category          0
+membership_level          0
+payment_mode              0
+weather                   0
+items_count               0
+order_value_inr           0
+delivery_distance_km      0
+promised_eta_min          0
+actual_delivery_min       0
+restaurant_rating       169
+customer_age            195
+customer_tenure_days      0
+orders_last_90d           0
+avg_order_value_inr       0
+refund_requested          0
+dtype: int64
+-- duplicate_rows
+80
+-- numeric_summary
+        order_hour  ...  refund_requested
+count  4080.000000  ...       4080.000000
+mean     17.283333  ...          0.106863
+std       3.780392  ...          0.308977
+min      10.000000  ...          0.000000
+25%      14.000000  ...          0.000000
+50%      18.000000  ...          0.000000
+75%      20.000000  ...          0.000000
+max      23.000000  ...          1.000000
+
+[8 rows x 12 columns]
